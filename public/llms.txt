@@ -1,0 +1,70 @@
+# Skipping Stones
+
+> A lake at dusk and a pile of flat stones. Flick one: it skips, far apart at first, then closer and faster, then it sinks, and every skip leaves a ring that keeps spreading. Each stone has something written on it that people skip: the gym, leg day, the terms and conditions (in Chinese, things paid for and never used: the gym card, the online course, the air fryer). A tiny stress-relief toy, no sign-up.
+
+Skipping Stones (打水漂 (zh-CN), Piedras al Agua (es), Ricochets (fr), 水切り (ja)) is a free browser toy at https://skip.integ.life/ by Integ Life. It opens straight into play: no sign-up, no download, no ads, no tutorial. It works with a mouse or a touchscreen on phones, tablets and computers.
+
+## How to play
+
+1. Touch the stone on the pile and flick upward, then let go. The speed of the flick decides how many times it skips; the direction decides where on the lake it goes.
+2. Watch it skip: long hops first, then shorter and quicker ones, then it sinks. Every touch leaves a ring on the water, and the rings keep spreading and crossing after the stone has gone.
+3. A gentle flick makes about five skips and a good one ten. The most is fourteen, from a throw that dies just short of the far shore; throw harder and the stone crosses the whole lake with fewer, longer hops.
+4. Each stone carries a label, something paid for and never used. Write your own in the box at the top and it goes on the next stones. Hit the far shore and a dog barks; skip near the sleeping duck and it wakes up.
+
+## Facts
+
+- URL: https://skip.integ.life/
+- Price: free
+- Platforms: any modern web browser (desktop and mobile)
+- Languages: English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese), picked from the browser language (default English)
+- Sound: synthesised live with the Web Audio API; vibration on Android
+- Made by: Integ Life (https://integ.life/), first published 2026-12-02
+
+## FAQ
+
+**Is it random?**
+No. The same flick always gives the same number of skips. The speed you let go at is the whole game.
+
+**Why did a harder throw count fewer skips?**
+Hard throws make long hops and reach the far shore early. The best count comes from a throw that runs out just before the far bank.
+
+**What does 打水漂 mean?**
+In Chinese, money that is wasted has "打了水漂": it went skipping across the water and sank. Here the stones are the things it went on.
+
+**Is Skipping Stones free?**
+Yes. It is free, with no sign-up, no download and no ads. It runs in any modern browser on phones, tablets and computers.
+
+**Does it have sound and vibration?**
+Yes. The throw, every skip (each a little higher than the last), the sink and the bubbles are synthesised live with the Web Audio API; there are no audio files. On Android phones each skip is also a short tick of vibration; iPhone browsers do not support web vibration.
+
+**Which languages does it support?**
+English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
+
+**Who made it?**
+Integ Life (integ.life). Skipping Stones is one of 20 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Lap Cat, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop. More games are at games.integ.life.
+
+**Is any personal data collected?**
+No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
+
+## Related
+
+- [Charge Burst](https://charge.integ.life/): Hold to annoy a pufferfish until it puffs up and blows its spines off.
+- [Void Harvest](https://void.integ.life/): Your cursor is a black hole: swallow the socks, receipts, client emails and Monday. Sometimes it gives one sock back.
+- [Glass Smash](https://smash.integ.life/): Smash a pane of glass with the word you hate written on it.
+- [Chain Pop](https://pop.integ.life/): A sheet of parcel bubble wrap that never runs out. One bubble refuses to pop.
+- [Knock on Wood](https://knock.integ.life/): Tap a wooden fish. Merit +1.
+- [Lap Cat](https://purr.integ.life/): Pet a soft, purring cat on your screen. Mind the belly.
+- [Squishy Bun](https://squish.integ.life/): Squeeze a soft mochi bun. It slowly forgives you.
+- [Scratch That](https://scratch.integ.life/): Scratch the silver off a card. Win a nap.
+- [Peel Off](https://peel.integ.life/): Peel the film off a brand-new phone. Then try to put the film down.
+- [Give It a Twirl](https://twirl.integ.life/): A new skirt on a dress form. Swipe to spin it and watch the hem fly out flat.
+- [Tablecloth Trick](https://yoink.integ.life/): Whip a silk tablecloth out from under Mum's bowls. Fast, or everything goes with it.
+- [Smooth as Silk](https://silk.integ.life/): A silk curtain at an open window. Drag it, let go, watch it fall back.
+- [Crispy Squish](https://crunch.integ.life/): Crack the fried crust off a squishy. Three minutes in the fryer, three seconds in your hand.
+- [Rubber Stamp](https://stamp.integ.life/): Swipe a memo away. The stamp does the rest.
+- [Perfect Pour](https://pour.integ.life/): Pour a beer at a night-market table. Hold to pour, tilt the glass, aim for seven parts beer to three parts foam.
+- [Light the Fuse](https://boom.integ.life/): Strike a match, carry the flame, light a string of firecrackers where they are banned.
+- [Zip It](https://zip.integ.life/): Pull a zip. Hear every tooth.
+- [Knife Skills](https://chop.integ.life/): A cleaver, a cucumber and a chef who grades how thin and even your slices are.
+- [The Middle Scoop](https://scoop.integ.life/): Half a watermelon and a spoon. Eat the middle scoop, or leave it for someone.
+- [Integ Games](https://games.integ.life/): more browser games
