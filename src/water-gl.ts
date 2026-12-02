@@ -2,7 +2,9 @@
 // buffers. Each pixel finds its point on the lake (X, z), builds a surface normal from scrolling value-noise wavelets
 // and up to 24 analytic ring packets, reflects the view ray and looks the result up in the sky and shore textures
 // (drawn once by scene.ts). The moon's broken path and the rings' orange-and-dark crests come out of the reflection.
-import { CAM_H, FOCAL, SHORE_Y } from './view'
+import { CAM_H, D, FAR_Z, FOCAL, HORIZON, NEAR_Y, SHORE_Y } from './view'
+
+const f = (n: number) => n.toFixed(4)
 
 export const MAX_SRC = 24
 
@@ -16,7 +18,10 @@ export interface Source {
 
 const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 
-const FS = `precision highp float;
+const FS = `#ifdef GL_OES_standard_derivatives
+#extension GL_OES_standard_derivatives : enable
+#endif
+precision highp float;
 uniform vec4 uMap;      // design = frag * (a, c) + (b, d)
 uniform float uTime;
 uniform vec4 uSrc[${MAX_SRC}];
@@ -29,8 +34,13 @@ uniform vec4 uShoreR;
 uniform float uRing;    // ring slope
 uniform float uWave;    // wavelet slope
 
-const float F = ${FOCAL.toFixed(1)};
-const float CH = ${CAM_H.toFixed(4)};
+const float F = ${f(FOCAL)};
+const float CH = ${f(CAM_H)};
+const float DC = ${f(D)};
+const float HZ = ${f(HORIZON)};
+const float SY = ${f(NEAR_Y - HORIZON)};
+const float NY = ${f(NEAR_Y)};
+const float FZ = ${f(FAR_Z)};
 const float PI2 = 6.2831853;
 
 float hash(vec2 p) {
@@ -51,21 +61,26 @@ vec3 noised(vec2 x) {
 
 void main() {
   vec2 dp = gl_FragCoord.xy * uMap.xz + uMap.yw;   // design px
-  float sy = (dp.y - 330.0) / 440.0;                // s(z)
-  float z = 6.0 / sy - 6.0;
+  float sy = (dp.y - HZ) / SY;                      // s(z)
+  float z = DC / sy - DC;
   float X = (dp.x - 195.0) / (73.0 * sy);
   // a pixel's footprint on the water, in metres (z is stretched far out)
-  float fz = (z + 6.0) * (z + 6.0) / 2640.0 / uPx;
+  float fz = (z + DC) * (z + DC) / (SY * DC) / uPx;
   float fx = 1.0 / (73.0 * sy * uPx);
 
-  // base wavelets: two octaves of value noise in world space, longer across than along (wind ripples), drifting
+  // base wavelets: two octaves of value noise in world space, longer across than along (wind ripples), drifting.
+  // Each octave fades out well before a pixel spans its wavelength, so the far band breaks into soft streaks, not
+  // one-pixel dashes.
   vec2 g = vec2(0.0);
   vec2 drift = vec2(0.05, -0.14) * uTime;
   vec2 st = vec2(0.32, 1.0);
   vec3 n1 = noised((vec2(X, z) + drift) * st / 0.5);
-  g += n1.yz * st * exp(-pow(fz / 0.5, 2.0) * 0.6);
+  g += n1.yz * st * exp(-pow(fz * 3.2 / 0.5, 2.0));
   vec3 n2 = noised((vec2(X, z) + drift * 1.6 + vec2(17.3, 3.1)) * st / 0.13);
-  g += 0.8 * n2.yz * st * exp(-pow(fz / 0.13, 2.0) * 0.8);
+  g += 0.8 * n2.yz * st * exp(-pow(fz * 3.2 / 0.13, 2.0));
+  // far out, where both octaves have faded, a long low swell keeps the mirror alive with wide, gentle breaks
+  vec3 n0 = noised((vec2(X, z) + drift * 0.7 + vec2(5.7, 9.2)) * vec2(0.12, 0.55));
+  g += 0.32 * n0.yz * vec2(0.12, 0.55) / 0.5 * smoothstep(4.0, 14.0, z);
   g *= uWave;
 
   // rings: travelling wave packets at radius c * age, c = 0.9 m/s, wavelength 0.35 m, packet width 1.2 wavelengths
@@ -97,7 +112,7 @@ void main() {
 
   vec3 nrm = normalize(vec3(-g.x, 1.0, -g.y));
   vec3 P = vec3(X, 0.0, z);
-  vec3 eye = vec3(0.0, CH, -6.0);
+  vec3 eye = vec3(0.0, CH, -DC);
   vec3 v = normalize(P - eye);
   vec3 rf = reflect(v, nrm);
   rf.y = max(rf.y, 0.002);
@@ -106,11 +121,24 @@ void main() {
   // The picture behind the lake (the far shore, and the painted sky behind it) is treated as a backdrop standing on
   // the far waterline at z = 45: the reflected ray meets it at a point of that picture. On flat water this mirrors
   // the picture about the waterline, so the orange band lies along the far shore and the moon's path in mid-lake.
-  float t = (45.0 - z) / rf.z;
+  float t = (FZ - z) / rf.z;
   vec3 hit = P + rf * t;
-  vec2 sh = vec2(195.0 + F * hit.x / 51.0, 330.0 + F * (CH - hit.y) / 51.0);
+  vec2 sh = vec2(195.0 + F * hit.x / (FZ + DC), HZ + F * (CH - hit.y) / (FZ + DC));
   vec3 sky = texture2D(uSky, (sh - uSkyR.xy) / uSkyR.zw).rgb;
-  vec4 shore = texture2D(uShore, (sh - uShoreR.xy) / uShoreR.zw);
+  // the shore's silhouette, blurred vertically by how far the reflected point moves from one pixel to the next
+  // (5 taps): where wavelets sweep the ray across the hills' edge, the broken reflection becomes a wide, soft,
+  // low-contrast streak instead of a pixel-thin black sliver
+#ifdef GL_OES_standard_derivatives
+  float dsh = abs(dFdy(sh.y)) + 0.5 * abs(dFdx(sh.y));
+#else
+  float dsh = 1.0 + fz * 12.0;
+#endif
+  float sp = clamp(0.8 + dsh * 0.9, 0.8, 16.0);
+  vec2 su = vec2(0.0, sp / uShoreR.w);
+  vec2 sc = (sh - uShoreR.xy) / uShoreR.zw;
+  vec4 shore = texture2D(uShore, sc) * 0.36 + (texture2D(uShore, sc + su) + texture2D(uShore, sc - su)) * 0.22
+             + (texture2D(uShore, sc + su * 2.2) + texture2D(uShore, sc - su * 2.2)) * 0.1;
+  shore *= 0.93;
   vec3 refl = sky * (1.0 - shore.a) + shore.rgb;
   // the moon and the lit window are brighter than the texture can hold
   float lum = dot(refl, vec3(0.3, 0.55, 0.15));
@@ -120,10 +148,10 @@ void main() {
   float cosT = clamp(dot(-v, nrm), 0.0, 1.0);
   float fr = clamp(0.04 + pow(1.0 - cosT, 1.8), 0.0, 1.0);
   vec3 deep = vec3(0.055, 0.102, 0.180);
-  deep *= 0.8 + 0.25 * smoothstep(770.0, 600.0, dp.y);
+  deep *= 0.8 + 0.25 * smoothstep(NY, NY - 170.0, dp.y);
   vec3 col = mix(deep, refl, fr);
   // the bank's shadow on the last metre
-  col *= 1.0 - 0.35 * smoothstep(745.0, 770.0, dp.y);
+  col *= 1.0 - 0.35 * smoothstep(NY - 25.0, NY, dp.y);
   col += (hash(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -140,6 +168,7 @@ export class GLWater {
     const gl = (canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }) as WebGLRenderingContext | null)
     if (!gl) throw new Error('no webgl')
     this.gl = gl
+    gl.getExtension('OES_standard_derivatives')
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!
       gl.shaderSource(s, src)
@@ -197,7 +226,7 @@ export class GLWater {
     gl.uniform4f(i ? this.u.uShoreR : this.u.uSkyR, ...rect)
   }
 
-  /** Draw the lake. The canvas covers the screen's width and design y 382..770 (scale k, x offset ox). */
+  /** Draw the lake. The canvas covers the screen's width and design y SHORE_Y..NEAR_Y (scale k, x offset ox). */
   draw(time: number, sources: Source[], k: number, ox: number) {
     const gl = this.gl
     const c = this.canvas

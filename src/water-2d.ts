@@ -2,7 +2,7 @@
 // a pre-drawn texture, darkened toward your feet, and each ring as two stroked ellipse arcs: the far half orange, the
 // near half dark, fading over 6 s. The toy plays the same.
 import { drawShore, drawSky, rng } from './scene'
-import { type Layout, NEAR_Y, SHORE_Y, ringRx, ringRy, s, wx, wy } from './view'
+import { type Layout, NEAR_Y, SHORE_Y, ringRx, ringRy, s, wx, wy, zOf } from './view'
 import type { Source } from './water-gl'
 
 export class Water2D {
@@ -66,7 +66,7 @@ export class Water2D {
     // fine horizontal wavelets over everything
     for (let i = 0; i < 900; i++) {
       const y = SHORE_Y + 4 + mr() * (NEAR_Y - SHORE_Y - 4)
-      const ss = s(2640 / (y - 330) - 6)
+      const ss = s(zOf(y))
       const w = (4 + mr() * 10) * ss * 2
       x.fillStyle = mr() < 0.5 ? `rgba(255,190,130,${0.05 + 0.08 * (1 - ss)})` : 'rgba(5,10,24,0.18)'
       x.fillRect(L.x0 + mr() * (L.x1 - L.x0), y, w, Math.max(0.6, ss * 1.6))
@@ -100,9 +100,17 @@ export class Water2D {
         c.beginPath()
         c.ellipse(cx, cy, rx, ry, 0, Math.PI, Math.PI * 2)
         c.stroke()
-        c.strokeStyle = `rgba(4,8,20,${0.4 * f})`
+        // the near half, dark: a little heavier than the spec's 0.4 so it shows on the dark water (lead, gate)
+        c.lineWidth = Math.max(0.9, 2.2 * s(src.z))
+        c.strokeStyle = `rgba(2,4,12,${0.62 * f})`
         c.beginPath()
         c.ellipse(cx, cy + Math.max(0.5, ry * 0.08), rx, ry, 0, 0, Math.PI)
+        c.stroke()
+        // and the sky's faint sheen on the back of that trough, so the dark line has an edge to read against
+        c.lineWidth = Math.max(0.6, 1.2 * s(src.z))
+        c.strokeStyle = `rgba(140,160,210,${0.2 * f})`
+        c.beginPath()
+        c.ellipse(cx, cy + Math.max(1.2, ry * 0.08 + 1.8 * s(src.z)), rx, ry, 0, 0.15, Math.PI - 0.15)
         c.stroke()
       }
     }
