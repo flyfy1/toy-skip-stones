@@ -138,6 +138,14 @@ void main() {
   vec2 sc = (sh - uShoreR.xy) / uShoreR.zw;
   vec4 shore = texture2D(uShore, sc) * 0.36 + (texture2D(uShore, sc + su) + texture2D(uShore, sc - su)) * 0.22
              + (texture2D(uShore, sc + su * 2.2) + texture2D(uShore, sc - su * 2.2)) * 0.1;
+  // where a wavelet throws the ray far from the flat mirror's point (deep into the hills, or out of them), a blur
+  // cannot help: lean toward the calm reflection, so a break reads as a soft, half-tone streak, never a black sliver
+  vec3 rf0 = vec3(v.x, -v.y, v.z);
+  float t0 = (FZ - z) / max(rf0.z, 0.05);
+  float sh0 = HZ + F * (CH - t0 * rf0.y) / (FZ + DC);
+  vec2 sc0 = vec2(sc.x, (sh0 - uShoreR.y) / uShoreR.w);
+  vec4 calm = texture2D(uShore, sc0) * 0.5 + (texture2D(uShore, sc0 + su) + texture2D(uShore, sc0 - su)) * 0.25;
+  shore = mix(shore, calm, smoothstep(3.0, 24.0, abs(sh.y - sh0)) * 0.6);
   shore *= 0.93;
   vec3 refl = sky * (1.0 - shore.a) + shore.rgb;
   // the moon and the lit window are brighter than the texture can hold
